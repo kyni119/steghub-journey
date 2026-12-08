@@ -32,3 +32,9 @@ crash.log
 
 # Node.js
 node_modules/
+
+# LinkedIn posts and images (kept on my PC, never published)
+linkedin/
+
+# Personal French summaries (kept on my PC, never published)
+resume-fr.md

@@ -34,6 +34,28 @@
 | `ping` to the private IP of the server: 100% packet loss, but MySQL works | the security group does not allow ICMP. `ping` tests the machine, `nc -zv` tests the port |
 | The editor of the outbound rules showed `TCP custom`, port `0` | I cancelled: the default rule (all traffic) is the one to keep |
 
+## Questions and answers
+
+A short quiz I did at the end of the project, with the corrected answers.
+
+**1. Who is the client and who is the server, and why separate the database from the application?**
+The server is the machine that holds the database (`mysql-server`). The client is the machine that sends the queries (`mysql-client`, with the `mysql` program). Separating them keeps the database on a private network that only the application can reach, and lets each machine have its own resources, updates and backups.
+
+**2. Why is the source of the port 3306 rule a security group and not an IP address?**
+The rule keeps working if the private IP of the client changes. Any instance in `mysql-client-sg` can reach MySQL, and nothing else can.
+
+**3. What does `bind-address` do, and why the private IP of the server and not `0.0.0.0`?**
+It is the address **of the server itself** on which MySQL listens (not the address of the client). `0.0.0.0` means every network interface of the server. With the private IP, MySQL is never reachable from the Internet, even if a security group is wrong one day.
+
+**4. What does the part after the `@` mean in `'client_user'@'<client-private-ip>'`?**
+It is the host the user is allowed to connect from. The same name from my computer would not match any user, and my computer is already stopped earlier by the security group.
+
+**5. Why did `ping` fail while MySQL worked, and which command tests the port?**
+The security group did not allow ICMP, which `ping` uses (layer 3). MySQL uses TCP port 3306 (layer 4). `nc -zv <server-private-ip> 3306` tests the port.
+
+**6. What was wrong in `SELECT * FROM company;`?**
+`company` is the name of the database, and `FROM` expects a table. The correct forms are `USE company;` then `SELECT * FROM employees;`, or `SELECT * FROM company.employees;`.
+
 ## AWS cleanup
 
 - [ ] Resources deleted
